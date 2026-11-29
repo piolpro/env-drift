@@ -1,0 +1,19 @@
+{
+  "name": "env-drift",
+  "version": "0.1.0",
+  "description": "Find drift between environment variable reads and your example env file",
+  "type": "module",
+  "bin": {
+    "env-drift": "bin/env-drift.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test test/env-drift.test.js",
+    "check": "node --check bin/env-drift.js && node --check src/action.js && node --check src/cli.js && node --check src/report.js && node --check src/scan.js && node --check src/project.js && npm test"
+  },
+  "license": "MIT",
+  "repository": "github:piolpro/env-drift",
+  "files": ["bin", "src", "action.yml", "CHANGELOG.md", "docs"]
+}

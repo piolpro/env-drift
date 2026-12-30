@@ -169,7 +169,13 @@ export async function inspectProject(root, options = {}) {
     const lines = missing.map(({key, locations: [{file, line}]}) => {
       return key + '= # Used in ' + file.replace(/[\r\n]/g, ' ') + ':' + line;
     });
-    await appendFile(absolute, separator + lines.join(newline) + newline);
+    const addition = separator + lines.join(newline) + newline;
+    // An unterminated quoted value would swallow the new assignments.
+    const preview = parseExample((contents ?? '') + addition);
+    if (!missing.every(({key}) => preview.has(key))) {
+      throw new Error('cannot append keys to ' + example + ': check for an unterminated quoted value');
+    }
+    await appendFile(absolute, addition);
     fixed = missing;
     missing = [];
   }

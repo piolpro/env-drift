@@ -162,3 +162,15 @@ test('Action writes a local summary and annotates workspace-relative paths', asy
   assert.equal(empty.stdout, '');
   assert.match(await readFile(path.join(dir, 'empty.md'), 'utf8'), /0 missing, 0 unused, 0 dynamic/);
 });
+
+test('--fix preserves a malformed example instead of appending keys inside its value', async t => {
+  const dir = await temp(t);
+  const original = 'OPEN="not closed';
+  const example = path.join(dir, '.env.example');
+  await writeFile(example, original);
+  await writeFile(path.join(dir, 'index.js'), 'process.env.NEEDED');
+  const result = run(dir, '--fix');
+  assert.equal(result.status, 2);
+  assert.match(result.stderr, /unterminated quoted value/);
+  assert.equal(await readFile(example, 'utf8'), original);
+});
